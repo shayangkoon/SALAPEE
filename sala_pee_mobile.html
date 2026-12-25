@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>ศาลาผี: คืนเฝ้าสวน</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&display=swap');
+:root{--gold:#f5c96a;--ink:#17251f;--jade:#9ed6ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#34483c,#111b19 72%);color:#f8f1dc;font-family:Kanit, sans-serif;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+.shell{width:min(1120px,100%);border:1px solid #a78b4b88;border-radius:20px;overflow:hidden;background:#17221f;box-shadow:0 24px 80px #0009}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(100deg,#182c25,#293c2d);border-bottom:1px solid #a78b4b66}
+h1{font-size:clamp(20px,4vw,30px);margin:0;color:var(--gold);letter-spacing:.4px} .sub{font-size:12px;color:#c7c6a9}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#101a17;border:1px solid #68795b;border-radius:10px;padding:7px 12px;font-family:'Chakra Petch';font-weight:700;color:#f5d98e}
+.game-wrap{position:relative;background:#1b2b25}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:#1a2923;border-top:1px solid #667452}
+.card{display:flex;align-items:center;gap:8px;background:#26382e;border:1px solid #667d5d;color:#f7f0d8;border-radius:12px;padding:10px 11px;cursor:pointer;font:500 13px Kanit;min-width:122px;min-height:58px;touch-action:manipulation}
+.card.selected{outline:2px solid var(--gold);background:#3c4930}.card:disabled{opacity:.38;cursor:not-allowed}
+.seed{font-size:25px;line-height:1}.cost{margin-left:auto;color:var(--gold);font-family:'Chakra Petch';font-weight:700}
+.actions{margin-left:auto;display:flex;gap:7px}.btn{border:1px solid #9c8855;border-radius:10px;background:#3b4a35;color:#fff1cc;padding:11px 14px;font:600 14px Kanit;cursor:pointer;min-height:46px;touch-action:manipulation}.btn:hover,.card:hover{filter:brightness(1.2)}
+.help{padding:0 15px 13px;color:#c7c9ad;font-size:12px;line-height:1.6}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#09120dc9;padding:18px}
+.panel{max-width:440px;text-align:center;background:linear-gradient(145deg,#283d30,#17251f);border:1px solid #d2b66c;border-radius:18px;padding:24px;box-shadow:0 12px 45px #0009}
+.panel h2{color:#f5d27e;margin:0 0 8px;font-size:27px}.panel p{color:#e0dfc7;font-size:14px;line-height:1.7}.panel button{margin-top:8px}
+@media(max-width:700px){
+ body{padding:0;display:block;min-height:100svh}
+ .shell{width:100%;min-height:100svh;border-radius:0;border-left:0;border-right:0}
+ header{padding:9px 11px;align-items:flex-start}
+ h1{font-size:20px}.sub{font-size:10px}
+ .stats{gap:4px;justify-content:flex-end}.stat{padding:5px 7px;font-size:11px;white-space:nowrap}
+ .hud{padding:8px;gap:6px}
+ .card{min-width:calc(50% - 4px);flex:1;padding:8px;min-height:58px;font-size:12px}
+ .seed{font-size:23px}
+ .actions{margin:0;width:100%;display:flex}.actions .btn{flex:1}
+ .help{font-size:11px;padding:0 10px 10px}
+ .overlay{padding:12px}
+ .panel{padding:18px 16px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .game-wrap{display:flex;flex-direction:column}
+ canvas{width:100%;height:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body{display:block;padding:0}
+ .shell{width:100%;border-radius:0}
+ header{padding:5px 10px}
+ h1{font-size:17px}.sub{display:none}
+ canvas{max-height:calc(100svh - 142px);width:auto;max-width:100%;margin:auto}
+ .hud{padding:5px 8px;gap:5px}
+ .card{min-height:42px;padding:4px 8px}
+ .seed{font-size:20px}
+ .btn{min-height:38px;padding:6px 10px}
+ .help{font-size:10px;padding-bottom:4px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><h1>🏮 ศาลาผี: คืนเฝ้าสวน</h1><div class="sub">ปกป้องศาลาร้าง ก่อนภูตผีจะบุกถึงประตู</div></div><div class="stats"><div class="stat">☀ บุญ <span id="sun">150</span></div><div class="stat">คืนที่ <span id="wave">1</span>/5</div><div class="stat">🏮 <span id="lives">3</span></div></div></header>
+<div class="game-wrap"><div id="rotateHint" style="display:none;text-align:center;background:#293b2d;color:#f4d58b;padding:7px;font-size:12px">📱 หมุนมือถือแนวนอนเพื่อเห็นสนามกว้างขึ้น</div><canvas id="game" width="960" height="540"></canvas><div class="overlay" id="overlay"><div class="panel"><h2>คืนเดือนดับ</h2><p>เสียงระฆังจากศาลาร้างดังขึ้นอีกครั้ง…<br>วางเครื่องรางและผู้พิทักษ์ลงบนลาน<br>อย่าปล่อยให้ผีตายโหงเดินถึงศาลา!</p><p>เก็บลูกไฟบุญเพื่อใช้เรียกผู้พิทักษ์<br>คลิกช่องบนสนามเพื่อวางยูนิต</p><button class="btn" id="start">เริ่มเฝ้าศาลา</button></div></div></div>
+<div class="hud">
+<button class="card selected" data-unit="spirit"><span class="seed">🪷</span><span>ดอกบัวมนตรา<small style="display:block;color:#b9c9ae">ยิงแสงบุญ</small></span><span class="cost">50</span></button>
+<button class="card" data-unit="bell"><span class="seed">🔔</span><span>ระฆังสะกดผี<small style="display:block;color:#b9c9ae">โจมตีเป็นวง</small></span><span class="cost">75</span></button>
+<button class="card" data-unit="yak"><span class="seed">🗿</span><span>ยักษ์เฝ้าประตู<small style="display:block;color:#b9c9ae">กำแพงพลังสูง</small></span><span class="cost">100</span></button>
+<div class="actions"><button class="btn" id="collect">✨ เรียกบุญ +25</button><button class="btn" id="restart">เริ่มใหม่ ↻</button></div>
+</div><div class="help">วิธีเล่น: เลือกผู้พิทักษ์ด้านล่าง แล้วแตะช่องบนสนามเพื่อวาง • ลูกไฟบุญลอยมาให้แตะเก็บ • เอาตัวรอดให้ครบ 5 คืน</div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const rotateHint=document.getElementById('rotateHint');
+function updateOrientationHint(){rotateHint.style.display=(window.innerWidth<700 && window.innerHeight>window.innerWidth)?'block':'none'}
+window.addEventListener('resize',updateOrientationHint);window.addEventListener('orientationchange',updateOrientationHint);updateOrientationHint();
+const W=960,H=540,cols=8,rows=5;
+const grid={x:170,y:145,w:700,h:330};
+const cellW=grid.w/cols,cellH=grid.h/rows;
+let sun=150,lives=3,wave=1,selected='spirit',units=[],ghosts=[],shots=[],orbs=[],particles=[],running=false,ended=false,spawnTimer=0,waveTimer=0,frame=0,ghostsSpawned=0;
+const $=id=>document.getElementById(id);
+const defs={spirit:{cost:50,hp:90,rate:72,damage:24,emoji:'🪷'},bell:{cost:75,hp:120,rate:110,damage:42,emoji:'🔔'},yak:{cost:100,hp:420,rate:0,damage:0,emoji:'🗿'}};
+const types=[{name:'ผีกระสือ',emoji:'👻',hp:100,speed:.34,damage:18},{name:'ผีตายโหง',emoji:'💀',hp:170,speed:.24,damage:28},{name:'ผีเปรต',emoji:'👹',hp:260,speed:.18,damage:35}];
+function updateHud(){$('sun').textContent=sun;$('wave').textContent=wave;$('lives').textContent=lives;document.querySelectorAll('.card').forEach(b=>b.disabled=sun<defs[b.dataset.unit].cost)}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function bg(){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#172d2b');g.addColorStop(.6,'#40553b');g.addColorStop(1,'#182820');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // moon
+ ctx.fillStyle='#e8d9a0';ctx.beginPath();ctx.arc(790,70,37,0,7);ctx.fill();ctx.fillStyle='#24362d';ctx.beginPath();ctx.arc(805,58,35,0,7);ctx.fill();
+ // distant trees
+ for(let i=0;i<12;i++){let x=i*92-20;ctx.fillStyle=i%2?'#1b3027':'#22382b';ctx.beginPath();ctx.moveTo(x,170);ctx.lineTo(x+28,48+(i%3)*20);ctx.lineTo(x+58,170);ctx.fill();ctx.fillRect(x+25,135,9,60)}
+ // temple silhouette
+ ctx.fillStyle='#17231e';ctx.fillRect(22,135,110,245);ctx.beginPath();ctx.moveTo(5,145);ctx.lineTo(78,70);ctx.lineTo(149,145);ctx.fill();ctx.fillRect(40,92,76,15);
+ // lanterns
+ for(let i=0;i<5;i++){let x=185+i*155;ctx.strokeStyle='#9b8955';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,90);ctx.lineTo(x,130);ctx.stroke();ctx.fillStyle='#f6b957';ctx.shadowColor='#ffc65b';ctx.shadowBlur=18;ctx.fillRect(x-7,112,14,20);ctx.shadowBlur=0}
+ // field
+ rounded(grid.x-10,grid.y-10,grid.w+20,grid.h+20,14,'#18271f','#b19a5a');
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let x=grid.x+c*cellW,y=grid.y+r*cellH;let shade=(r+c)%2?'#526b43':'#5d7548';rounded(x+2,y+2,cellW-4,cellH-4,7,shade,'#82935c');ctx.fillStyle='#78905a55';ctx.beginPath();ctx.ellipse(x+cellW/2,y+cellH*.8,22,5,0,0,7);ctx.fill()}
+ // gate
+ ctx.fillStyle='#7a5131';ctx.fillRect(885,205,42,215);ctx.fillStyle='#d7b76b';ctx.fillRect(893,218,7,188);ctx.fillRect(911,218,7,188);ctx.fillRect(889,250,32,5);ctx.fillRect(889,330,32,5);ctx.fillStyle='#f3d48a';ctx.font='18px Kanit';ctx.fillText('ศาลา',882,195);
+}
+function drawUnit(u){let x=grid.x+(u.c+.5)*cellW,y=grid.y+(u.r+.58)*cellH;ctx.save();ctx.translate(x,y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,18,27,8,0,0,7);ctx.fill();ctx.font='38px serif';ctx.textAlign='center';ctx.fillText(defs[u.type].emoji,0,8);ctx.fillStyle='#f2d58a';ctx.fillRect(-22,-29,44,4);ctx.fillStyle='#71c77b';ctx.fillRect(-22,-29,44*Math.max(0,u.hp/defs[u.type].hp),4);ctx.restore()}
+function drawGhost(g){ctx.save();ctx.translate(g.x,g.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,18,22,7,0,0,7);ctx.fill();ctx.font=(g.kind===2?'43':'38')+'px serif';ctx.textAlign='center';ctx.fillText(types[g.kind].emoji,0,8);ctx.fillStyle='#d8f3e8';ctx.fillRect(-18,-28,36,4);ctx.fillStyle='#d46b69';ctx.fillRect(-18,-28,36*Math.max(0,g.hp/g.maxHp),4);ctx.restore()}
+function textPop(x,y,t){particles.push({x,y,t,life:55})}
+function spawn(){let kind=Math.random()<.15+wave*.06?2:Math.random()<.48?1:0;let r=Math.floor(Math.random()*rows),type=types[kind];ghosts.push({x:895,y:grid.y+(r+.55)*cellH,hp:type.hp+wave*18,maxHp:type.hp+wave*18,speed:type.speed*(1+wave*.035),kind,r,attack:0});ghostsSpawned++}
+function orb(){let x=grid.x+35+Math.random()*(grid.w-70),y=95+Math.random()*45;orbs.push({x,y,life:600,phase:Math.random()*6})}
+function shoot(){units.forEach(u=>{if(u.type==='yak')return;let target=ghosts.some(g=>g.r===u.r&&g.x>grid.x+(u.c+.5)*cellW);if(target&&frame-u.last>defs[u.type].rate){let x=grid.x+(u.c+.5)*cellW,y=grid.y+(u.r+.45)*cellH;shots.push({x:x+12,y:y-14,r:u.r,damage:defs[u.type].damage,type:u.type});u.last=frame}})}
+function update(){
+ frame++;spawnTimer++;waveTimer++;
+ if(frame%370===0&&orbs.length<4)orb();
+ if(ghostsSpawned<7+wave*2&&spawnTimer>Math.max(75,175-wave*13)){spawn();spawnTimer=0}
+ if(waveTimer>1250&&ghosts.length===0&&ghostsSpawned>=7+wave*2){if(wave===5){finish(true);return}wave++;ghostsSpawned=0;waveTimer=0;textPop(480,125,'คืนที่ '+wave);sun+=45;updateHud()}
+ shoot();
+ shots.forEach(s=>{s.x+=5.8;let hit=ghosts.find(g=>g.r===s.r&&Math.abs(g.x-s.x)<22);if(hit){hit.hp-=s.damage;s.dead=hit.hp<=0;s.hit=true}});
+ shots=shots.filter(s=>s.x<950&&!s.hit);
+ ghosts.forEach(g=>{let blocker=units.find(u=>u.r===g.r&&u.c===Math.floor((g.x-grid.x)/cellW)&&u.hp>0);if(blocker){g.attack++;if(g.attack%48===0){blocker.hp-=types[g.kind].damage;if(blocker.hp<=0)units=units.filter(u=>u!==blocker)}}else{g.x-=g.speed;if(g.x<145){g.dead=true;lives--;updateHud();if(lives<=0)finish(false)}}});
+ ghosts=ghosts.filter(g=>!g.dead&&g.hp>0);
+ orbs.forEach(o=>{o.life--;o.y+=Math.sin((frame+o.phase)/24)*.18});orbs=orbs.filter(o=>o.life>0);
+ particles.forEach(p=>{p.y-=.5;p.life--});particles=particles.filter(p=>p.life>0);
+ updateHud();
+}
+function draw(){
+ bg();units.forEach(drawUnit);ghosts.forEach(drawGhost);
+ shots.forEach(s=>{ctx.fillStyle=s.type==='bell'?'#ffe28b':'#b9f5d0';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(s.x,s.y,7,0,7);ctx.fill();ctx.shadowBlur=0});
+ orbs.forEach(o=>{ctx.save();ctx.shadowColor='#ffdf76';ctx.shadowBlur=18;ctx.fillStyle='#ffdb71';ctx.beginPath();ctx.arc(o.x,o.y+Math.sin(frame/12+o.phase)*4,10,0,7);ctx.fill();ctx.font='13px serif';ctx.fillText('✦',o.x-4,o.y+4);ctx.restore()});
+ particles.forEach(p=>{ctx.globalAlpha=p.life/55;ctx.fillStyle='#ffdf8b';ctx.font='18px Kanit';ctx.textAlign='center';ctx.fillText(p.t,p.x,p.y);ctx.globalAlpha=1});
+ // bottom hint
+ ctx.fillStyle='#f3e9c4';ctx.font='12px Kanit';ctx.textAlign='left';ctx.fillText('ลานพิทักษ์ • วางเครื่องรางในช่องว่าง',grid.x,510);
+}
+function loop(){if(!running)return;if(!ended)update();draw();requestAnimationFrame(loop)}
+function finish(win){ended=true;running=false;let ov=$('overlay');ov.style.display='flex';ov.innerHTML=`<div class="panel"><h2>${win?'🌕 รุ่งอรุณมาเยือน!':'🕯️ ศาลาถูกยึดครอง'}</h2><p>${win?'คุณปกป้องศาลาได้ครบทั้ง 5 คืน วิญญาณสงบลงแล้ว':'เหล่าภูตผีฝ่าด่านเข้ามาถึงศาลา ลองวางผู้พิทักษ์ให้สมดุลขึ้นนะ'}</p><button class="btn" id="again">เล่นอีกครั้ง</button></div>`;document.getElementById('again').onclick=reset}
+function reset(){sun=150;lives=3;wave=1;units=[];ghosts=[];shots=[];orbs=[];particles=[];frame=0;spawnTimer=0;waveTimer=0;ghostsSpawned=0;ended=false;running=true;$('overlay').style.display='none';updateHud();loop()}
+document.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.unit;document.querySelectorAll('.card').forEach(x=>x.classList.toggle('selected',x===b))}));
+canvas.addEventListener('pointerdown',e=>{let rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
+ let oi=orbs.findIndex(o=>Math.hypot(o.x-x,o.y-y)<25);if(oi>=0){orbs.splice(oi,1);sun+=25;textPop(x,y,'+25 บุญ');updateHud();return}
+ if(!running||ended)return;
+ let c=Math.floor((x-grid.x)/cellW),r=Math.floor((y-grid.y)/cellH);if(c<0||c>=cols||r<0||r>=rows)return;
+ if(units.some(u=>u.c===c&&u.r===r))return;let d=defs[selected];if(sun<d.cost)return;
+ sun-=d.cost;units.push({c,r,type:selected,hp:d.hp,last:frame-100});textPop(x,y-22,'วางแล้ว');updateHud();
+});
+$('collect').onclick=()=>{if(running&&!ended){sun+=25;textPop(480,125,'+25 บุญ');updateHud()}};
+$('restart').onclick=reset;$('start').onclick=reset;updateHud();draw();
+})();
+</script>
+</body></html>
